@@ -17,6 +17,15 @@ const rows:Record<string,string>={
 };
 export const schedulerCopies:Record<string,SchedulerCopy>=Object.fromEntries(Object.entries(rows).map(([lang,row])=>{const values=row.split('|').map(s=>s.replace(/\\n/g,'\n'));if(values.length!==keys.length)throw Error(`Scheduler locale ${lang}: ${values.length}/${keys.length}`);return [lang,Object.fromEntries(keys.map((key,i)=>[key,values[i]]))];}));
 export const schedulerCopy=(language:string)=>schedulerCopies[language]??schedulerCopies.en;
+const frameCopies:Record<string,{position:string;phasePrepare:string;phaseReceived:string;eventPreparation:string;enterDate:string;interviewTitle:string}>={
+ ko:{position:'현재 위치',phasePrepare:'신청 준비',phaseReceived:'접수 기록',eventPreparation:'이 일정에 준비할 것',enterDate:'일정 입력',interviewTitle:'난민 면접'},
+ en:{position:'My progress',phasePrepare:'Preparation',phaseReceived:'Filing record',eventPreparation:'Prepare for this event',enterDate:'Set date',interviewTitle:'Asylum interview'},
+ fr:{position:'Mon étape',phasePrepare:'Préparation',phaseReceived:'Dépôt noté',eventPreparation:'À préparer pour ce rendez-vous',enterDate:'Saisir la date',interviewTitle:'Entretien d’asile'},
+ ru:{position:'Мой этап',phasePrepare:'Подготовка',phaseReceived:'Запись о подаче',eventPreparation:'Подготовка к этому событию',enterDate:'Указать дату',interviewTitle:'Собеседование по убежищу'},
+ ar:{position:'مرحلتي',phasePrepare:'التحضير',phaseReceived:'سجل التقديم',eventPreparation:'ما يجب تحضيره لهذا الموعد',enterDate:'إدخال الموعد',interviewTitle:'مقابلة اللجوء'},
+ fa:{position:'مرحله من',phasePrepare:'آمادگی',phaseReceived:'ثبت ارائه',eventPreparation:'آمادگی برای این قرار',enterDate:'وارد کردن تاریخ',interviewTitle:'مصاحبه پناهندگی'}
+};
+export const schedulerFrameCopy=(language:string)=>frameCopies[language]??frameCopies.en;
 const kindLabels:Record<string,string[]>={ko:['서류 제출','기관 방문','면접','제출 기한'],en:['Document submission','Office visit','Interview','Submission deadline'],fr:['Dépôt de documents','Visite','Entretien','Date limite'],ru:['Подача документов','Посещение','Собеседование','Крайний срок'],ar:['تقديم مستندات','زيارة المؤسسة','مقابلة','الموعد النهائي للتقديم'],fa:['ارائه مدارک','مراجعه به نهاد','مصاحبه','مهلت ارائه']};
 export const eventKindLabel=(language:string,kind:Kind)=>(kindLabels[language]??kindLabels.en)[(['submit','visit','interview','deadline'] as Kind[]).indexOf(kind)];
 const procedure:Record<string,Record<string,string>>={ko,en,fr,ru,ar,fa};
