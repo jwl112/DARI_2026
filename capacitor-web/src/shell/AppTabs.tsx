@@ -12,6 +12,7 @@ import { useDocumentLanguage, useKeyboardOpen } from './useShellEnvironment';
 import { devSupervisorCopyFor } from '../platform/devSupervisorCopy';
 import './tabs.css';
 import '../platform/account.css';
+import type {ApplicationTarget} from '../scheduler/SchedulerWorkspace';
 
 /** App frame: the existing application flow plus the scheduler and community tabs. */
 export function AppTabs() {
@@ -21,6 +22,7 @@ export function AppTabs() {
 function Shell() {
   const [tab, setTab] = useState<AppTab>(() => readActiveTab());
   const [profileOpen, setProfileOpen] = useState(false);
+  const [applicationRequest,setApplicationRequest]=useState<(ApplicationTarget & {revision:number})|null>(null);
   const language = useDocumentLanguage();
   const keyboardOpen = useKeyboardOpen();
   const copy = tabsCopyFor(language);
@@ -54,9 +56,9 @@ function Shell() {
     {supervisor && <div className="dev-guest-banner" dir={['ar', 'fa'].includes(language) ? 'rtl' : 'ltr'} role="status">
       <span>{supervisorCopy.active}</span><button type="button" onClick={exitSupervisor}>{supervisorCopy.exit}</button>
     </div>}
-    <div className="tab-panel" hidden={!showApp || profileOpen}><App key={draftRepository.scope} active={showApp&&!profileOpen} repository={draftRepository} initialLanguage={userId?language:undefined} gate={gate} headerAccessory={userButton} /></div>
+    <div className="tab-panel" hidden={!showApp || profileOpen}><App key={draftRepository.scope} active={showApp&&!profileOpen} repository={draftRepository} initialLanguage={userId?language:undefined} gate={gate} headerAccessory={userButton} openRequest={applicationRequest}/></div>
     {!signingIn && profileOpen && <div className="tab-panel"><ProfilePanel copy={accountCopy} language={language} onClose={() => setProfileOpen(false)} /></div>}
-    {!signingIn && !profileOpen && tab === 'scheduler' && <div className="tab-panel"><ProcedureGuide key={userId??'guest'} language={language} ownerScope={userId?`account:${userId}`:'guest'} onBack={returnToApplication} headerAccessory={userButton} /></div>}
+    {!signingIn && !profileOpen && tab === 'scheduler' && <div className="tab-panel"><ProcedureGuide key={userId??'guest'} language={language} ownerScope={userId?`account:${userId}`:'guest'} onBack={returnToApplication} repository={draftRepository} onOpenApplication={target=>{setApplicationRequest({...target,revision:Date.now()});returnToApplication();}} headerAccessory={userButton} /></div>}
     {!signingIn && !profileOpen && tab === 'community' && <div className="tab-panel"><CommunityTab copy={copy} language={language} onOpenProfile={openProfile} /></div>}
     {!signingIn && <TabBar active={tab} copy={copy} onSelect={next => { setProfileOpen(false); setTab(next); }} />}
   </div>;
