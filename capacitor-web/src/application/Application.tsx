@@ -41,7 +41,7 @@ import '../community/community.css';
 
 const NarrativeWorkspace=lazy(()=>import('./NarrativeWorkspace').then(module=>({default:module.NarrativeWorkspace})));
 const guestRepository=sessionDraftRepository({userId:null});
-export default function Application({gate, headerAccessory, repository=guestRepository,initialLanguage,active=true}: {gate?: ReactNode; headerAccessory?: ReactNode; repository?: ApplicationDraftRepository;initialLanguage?:string;active?:boolean}) {
+export default function Application({gate, headerAccessory, repository=guestRepository,initialLanguage,active=true,openRequest}: {gate?: ReactNode; headerAccessory?: ReactNode; repository?: ApplicationDraftRepository;initialLanguage?:string;active?:boolean;openRequest?:{revision:number;question?:string;download?:boolean}|null}) {
  const {language,setLanguage,answers,setAnswers,loaded,storageError}=useDraft(repository,initialLanguage);
  const [welcome,setWelcome]=useState(()=>needsCommunityWelcome(repository.scope,'application'));
  useEffect(()=>setWelcome(needsCommunityWelcome(repository.scope,'application')),[repository.scope]);
@@ -67,9 +67,18 @@ export default function Application({gate, headerAccessory, repository=guestRepo
  const [busyId,setBusyId] = useState<string|null>(null);
  const [exporting,setExporting] = useState(false);
  const [downloadOpen,setDownloadOpen]=useState(false);
+ const handledRequest=useRef<number|null>(null);
  const [pendingExportId,setPendingExportId]=useState<string|null>(null);
  const [exportFormat,setExportFormat]=useState<ApplicationFileFormat>('pdf');
  const busy = busyId !== null || exporting;
+ useEffect(()=>{
+  if(!active||!loaded||gate||!openRequest||handledRequest.current===openRequest.revision)return;
+  handledRequest.current=openRequest.revision;setReview(false);setSetup(null);setPreview(false);setPendingExportId(null);
+  if(openRequest.download){setSelected(null);setGroupId(null);setCategoryId(null);setDownloadOpen(true);return;}
+  setDownloadOpen(false);const q=questions.find(q=>q.id===openRequest.question);
+  if(!q){setSelected(null);setGroupId(null);setCategoryId(null);return;}
+  setCategoryId(applicationCategories.find(c=>Number(q.id.split('.')[0])>=c.from&&Number(q.id.split('.')[0])<=c.to)?.id??null);setGroupId(q.id.split('.')[0]);setSelected(isQuickQuestion(q)?null:q.id);
+ },[openRequest,active,loaded,gate]);
  const [error,setError] = useState('');
  const [importing,setImporting] = useState(false);
  const main = useRef<HTMLElement>(null);
