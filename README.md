@@ -1,300 +1,220 @@
 # DARI
 
-## 2026-10 대화형 초안 작성 MVP
+### 내 언어로 준비하는 난민 신청
 
-현재 개발 대상은 `capacitor-web/`의 **모국어 LLM 대화 → 메타데이터 → 한국어 신청서 초안** 흐름입니다. 사용자 원문과 추출한 사실, 초안 문장별 근거를 함께 내보낼 수 있습니다. Design1의 흰색·검정색 UI와 RTL 언어 배치를 적용합니다.
+**난민신청자가 자신의 언어로 신청서를 직접 작성·번역하고, 필요한 절차와 일정을 준비하며, 경험과 정보를 나누도록 돕는 모바일 서비스**
 
-- 모바일 앱: 가져온 `.litertlm` 모델을 LiteRT-LM으로 기기에서 실행합니다. 모델이 없거나 실행에 실패하면 오류를 표시하며 외부 서버로 자동 전환하지 않습니다.
-- 브라우저 개발 미리보기: 개발 컴퓨터의 Ollama를 사용합니다. 휴대폰 온디바이스 성능을 검증하는 경로는 아닙니다.
-- 현재 집중 시험 범위: 14.1~14.3. 전체 서식 수집 목록과 조건부 분기도 제공하며, 수집 중/미확인 사항을 구분합니다.
-- 결과물: `source`, `metadata`, 한국어 `draft`. 문서 완성도와 모델 생성문 정확도는 서로 다른 항목으로 평가해야 합니다.
+카카오 테크포임팩트 2026 · 공익법센터 어필(APIL)과 함께한 프로젝트
 
-실행과 구조는 [대화형 초안 구현 안내](docs/INTAKE_IMPLEMENTATION.md), 기기 모델 준비는 [온디바이스 실행 안내](docs/NATIVE_LLM.md)를 참고하세요.
+[웹 체험판](https://jwl112.github.io/dari-feedback-preview/) · [핵심 기능](#핵심-기능) · [설치-실행 안내](#설치-및-실행) · [관련 자료](#관련-자료)
 
-### 신청서 양식 HWP / PDF 출력 (#9)
+> 웹 체험판은 로그인 없이 사용 흐름을 살펴보는 버전입니다. 가상 데이터와 미리 준비한 번역 예시를 사용하며, 실제 번역이나 신청서 제출은 제공하지 않습니다.
 
-한국어 초안 화면의 **한국어 초안 저장 (HWP)**을 누르면 현재 답변을 원본 양식에 채운 HWP를 바로 다운로드합니다. 기존 TXT 저장은 제거했습니다. **신청서 내보내기 / Export application**에서는 전체 답변 검토와 HWP/PDF 생성·다운로드, PDF 미리보기를 사용할 수 있습니다. HWP는 실제 HWP 5 바이너리 파일이며 한글 앱에서 열어 편집할 수 있습니다. 전체 작업 기록 JSON 저장도 유지됩니다.
+## 풀고자 하는 사회 문제
 
-- 제공된 HWP를 한글 앱에서 변환한 22쪽 원본 PDF에 현재 답변을 배치합니다. **템플릿은 2019.12.31 개정본**이며 현재 시행 중인 최신 서식이라는 뜻이 아닙니다. 실제 제출 전 서식을 확인해야 합니다.
-- 선택지는 해당 칸에 표시하고 짧은 표는 원본 표에 채웁니다. 긴 답변 또는 표는 문항 번호가 붙은 별지로 연결하며 내용을 잘라내거나 임의로 요약하지 않습니다.
-- 신청인 수정이 반영된 현재 `session.question14`와 `session.form`을 사용합니다. 원문 대화, 이전 초안, 메타데이터를 다시 생성해 답변으로 바꾸지 않습니다. 아직 수집하지 않은 내용(예: 추가 진술 15번)은 빈칸과 검토 목록에 남습니다.
-- 빈칸, 모름, 해당 없음을 구분하고 출력 검토 목록을 마지막에 별도로 붙입니다. 서명, 자필 서약, 동의란, 신청일, 공무원 작성란은 자동 작성하지 않습니다. 모든 출력은 사용자 검토용이며 자동 제출하지 않습니다.
-- PDF 생성은 브라우저 내부에서 실행되며 이 기능은 답변을 서버에 업로드하지 않습니다. 폰트와 템플릿도 앱에 포함됩니다. 지원하지 않는 문자가 있으면 문항을 알려주고 생성을 중단하며 원문을 삭제하지 않습니다.
-- HWP도 브라우저 내부에서 원본을 채웁니다. 한컴 서버나 데스크톱 변환 서버가 필요하지 않습니다. 긴 답변은 번호 별지로 이어지고 원본의 서약·서명란은 비워둡니다. 생성한 가상 파일을 Mac 한컴오피스 한글에서 열어 이름·날짜·직업과 별지를 확인했습니다. 다른 HWP 뷰어와 실제 모바일 파일 저장은 추가 검증 대상입니다.
+난민신청자는 낯선 나라에서 보호를 요청하기 위해 자신의 상황과 경험을 설명해야 합니다. 이때의 어려움은 외국어로 문장을 쓰는 것에만 있지 않습니다.
 
-템플릿 교체, 문항 매핑, 검증 방법과 제한은 [신청서 HWP 구현 안내](docs/APPLICATION_HWP.md)와 [PDF 구현 안내](docs/APPLICATION_PDF.md)를 참고하세요. 대화 과정 없이 가상 데이터 출력만 확인하려면 개발 서버에서 `/tests/export-qa.html`을 여세요. 이 테스트 페이지는 배포 빌드에 포함되지 않습니다.
+- **질문 이해와 진술 전달** — 행정·법률 문항의 뜻을 파악하고, 사건의 경위와 경험을 구체적으로 작성해야 하는 부담
+- **민감한 정보의 처리** — 박해 경험, 가족·신분 정보 등을 번역 서비스나 타인에게 전달할 때의 불안
+- **흩어진 준비 정보** — 신청 절차, 방문 장소, 준비 서류와 일정 정보를 각각 찾아 확인해야 하는 어려움
 
-## 팀원용 로컬 실행 안내
+국내 난민신청 절차와 통번역·정보 접근의 문제는 [UNHCR의 신청 안내](https://help.unhcr.org/southkorea/applying-for-asylum/how-to-apply-for-asylum-in-korea/)와 [난민인권센터의 한국사회의 난민인권보고서](https://nancen.org/2396)를 참고했습니다. DARI는 이러한 장벽으로 자신의 이야기를 전달하거나 다음 준비를 이어가기 어려운 상황에 주목했습니다.
 
-팀원 테스트는 `main` 브랜치를 기준으로 합니다. 아래는 각자 컴퓨터에서 웹 화면과 모델을 실행하는 방법입니다. Android Studio, 에뮬레이터, Tailscale은 필요하지 않습니다. 휴대폰 온디바이스 실행이 아니라 컴퓨터의 Ollama로 기능을 테스트합니다.
+## 솔루션 개요
 
-### 1. 준비 및 코드 받기
+### 대신 쓰는 AI에서, 직접 작성과 준비를 돕는 서비스로
 
-Git, Node.js 22 이상(npm 포함), Python 3, [Ollama](https://ollama.com/)를 설치합니다.
+초기에는 모국어 대화에서 정보를 추출하고 AI가 신청서 초안을 생성하는 방식을 검토했습니다. 이후 어필과의 현장 방문·전문가 대화, 신청자 대상 서면 설문, 중간발표 피드백을 거치며 방향을 조정했습니다.
+
+| 확인한 내용 | 반영한 방향 |
+| --- | --- |
+| 작성 경험과 어려움에 개인차가 있고, 번역기를 활용한 작성 경험도 존재 | AI의 진술 생성보다 문항 이해·직접 입력·번역 확인에 집중 |
+| 정보의 열람·보관 주체에 대한 우려 | 모바일 체험판에 기기 내 번역 적용, 신청서와 공개 게시물의 데이터 경로 구분 |
+| 신청 준비 정보를 찾아야 하는 부담과 기존 번역기·LLM과의 차별화 필요 | 공식 문항 기반 작성, 절차·일정·준비 서류, 경험 공유를 한 앱에서 연결 |
+
+직접 진행한 서면 설문은 난민신청 경험자 **3명의 탐색적 조사**입니다. 전체 난민신청자의 수요를 대표하는 통계나 서비스 효과 검증으로 해석하지 않습니다. 외부 인권보고서의 인터뷰와 팀의 직접 조사도 구분해 활용했습니다.
+
+## 핵심 기능
+
+| 기능 | 사용자가 하는 일 | 제공하는 도움 |
+| --- | --- | --- |
+| **신청서 작성** | 필요한 문항 선택 → 자신의 언어로 입력 → 번역 확인·수정 → 작성본 다운로드 | 체크·단답형과 서술형에 맞춘 입력, 문항별 안내, 원문 보존, PDF·HWP 출력 |
+| **스케줄러** | 현재 단계 설정 → 방문·상담 일정 기록 → 준비 서류와 안내 확인 | 날짜·시간·장소와 준비 정보를 함께 관리, 절차별 정보 및 도움받을 곳 안내 |
+| **커뮤니티** | 궁금한 내용 검색 → 질문·댓글 작성 → 경험 공유 | Q&A·생활정보·공지 게시판을 통한 정보 교류 |
+
+### 신청서 작성부터 출력까지
+
+1. 문항별 질문과 작성 안내를 확인하고 필요한 부분부터 직접 작성
+2. 입력 원문을 유지한 채 번역 결과를 확인·수정하고, 답변별 확인 상태 기록
+3. 다운로드 화면에서 번역·확인이 필요한 문항으로 이동해 보완
+4. PDF 또는 HWP로 다운로드. 긴 답변은 문항 번호가 표시된 별지로 연결
+
+현재 작성 화면의 출력은 **2024년 12월 3일 개정 공식 서식**을 기반으로 합니다. 원본의 서약·서명란은 자동 입력하지 않으며, 다운로드 화면에서 **인쇄 후 필요한 자필 작성·서명**을 안내합니다. 앱에서 작성한 파일이 자동으로 기관에 제출되지는 않습니다.
+
+### 기존 번역기·범용 LLM과 다른 점
+
+- **신청서에 맞춘 작업 흐름** — 공식 문항과 작성 안내, 조건부 질문, 답변 확인과 서식 출력을 연결
+- **사용자가 작성한 말의 보존** — 원문과 번역을 구분하고, 미작성 내용을 추론해 채우거나 긴 진술을 임의로 요약하지 않는 출력 방식
+- **작성 이후까지 이어지는 준비** — 번역 결과를 얻는 데서 끝나지 않고 일정·준비 정보와 경험 공유로 연결
+- **기기 내 번역 경로** — ML Kit 모바일 체험판에서 신청서 텍스트를 번역 서버에 전송하지 않고 번역. 최초 언어 모델 다운로드에는 인터넷 연결 필요
+
+### 기대 효과와 다음 검증
+
+기대하는 변화는 문항을 이해하고 답변을 정리하는 부담의 완화, 준비 누락과 반복적인 정보 탐색의 감소, 경험을 나누는 연결의 형성입니다. 신청 이후에도 생활 정보를 주고받는 공간으로 이어지는 것을 목표로 합니다.
+
+작성 시간 감소, 번역 정확성, 준비 누락 감소 등은 아직 효과가 입증된 결과가 아닙니다. 사용자·전문가 테스트에서 문항 이해, 입력과 번역 확인의 막힘, 출력물 검토, 일정·서류 준비 흐름을 확인할 예정입니다.
+
+## 체험 버전과 소스 구분
+
+**현재 `main`에 모든 체험용 변경이 병합되어 있지는 않습니다.** 실행하려는 버전에 맞는 브랜치를 사용해 주세요.
+
+| 버전 | 소스 | 용도와 상태 |
+| --- | --- | --- |
+| 기본 개발 버전 | `main` | 신청서·스케줄러·커뮤니티 통합 앱. 브라우저 번역은 별도 로컬 서버, 네이티브 번역은 기존 LiteRT-LM 경로 사용 |
+| ML Kit 모바일 체험판 | [`feat/mobile-mlkit`](https://github.com/woojin0220/2026-TechForImpact-DARI/tree/feat/mobile-mlkit) | Android APK 빌드·에뮬레이터 동작 확인. iOS 네이티브 연결 코드는 포함되어 있으나 Xcode 빌드·서명·실기기 검증 필요 |
+| 로그인 없는 웹 체험판 | [`feat/web-feedback`](https://github.com/woojin0220/2026-TechForImpact-DARI/tree/feat/web-feedback) | [공개 체험 링크](https://jwl112.github.io/dari-feedback-preview/). 실제 번역 없이 가상 예시로 작성·다운로드와 화면 흐름 체험 |
+
+스케줄러의 추가 개편 작업은 [`feat/scheduler-preparation-workspace`](https://github.com/woojin0220/2026-TechForImpact-DARI/tree/feat/scheduler-preparation-workspace)에서 진행 중입니다. 발표용 구성과 각 브랜치의 실제 화면에는 차이가 있을 수 있습니다.
+
+## 설치 및 실행
+
+### 1. 설치 없이 사용 흐름 체험
+
+[웹 체험판 열기](https://jwl112.github.io/dari-feedback-preview/) → 언어 선택 → 체험 시작
+
+- 첫 화면의 **가상 예시로 작성 흐름 보기**에서 14.2번 문항의 작성·확인·다운로드 흐름 체험
+- iPhone: Safari에서 열기 → 공유 → 홈 화면에 추가. 홈 화면 아이콘으로 앱처럼 실행 가능
+- 웹앱이므로 App Store 설치나 TestFlight 가입은 불필요. 네이티브 iOS 앱과는 구분
+- 신청서·일정·게시물은 체험용 로컬 데이터이며 다른 방문자와 공유되지 않음
+
+### 2. `main` 개발 화면 실행
+
+필요 환경: Git, **Node.js 22 이상**, npm. 화면 확인에는 Python·Ollama·Android Studio가 필요하지 않습니다.
 
 ```sh
-git clone -b main https://github.com/woojin0220/2026-TechForImpact-DARI.git
-cd 2026-TechForImpact-DARI
-```
-
-이미 받은 레포가 있다면 해당 폴더에서 다음을 실행합니다. 작업 중인 변경사항은 먼저 커밋하거나 별도로 보관하세요. 브랜치 전환이나 pull이 실패하면 변경사항을 강제로 지우지 않습니다.
-
-```sh
-git fetch origin
-git switch main
-git pull --ff-only
-```
-
-### 2. 모델 실행 및 다운로드
-
-Ollama 앱을 실행하거나 터미널에서 아래 명령을 실행하고 켜둡니다. 이미 Ollama가 실행 중이면 중복 실행하지 않습니다.
-
-```sh
-ollama serve
-```
-
-다른 터미널에서 기본 모델을 내려받습니다. 다운로드는 최초 한 번만 필요합니다.
-
-```sh
-ollama pull gemma4:e4b
-ollama list
-```
-
-### 3. DARI API 서버 실행
-
-레포 최상위 폴더에서 실행하고 터미널을 켜둡니다. Python 표준 라이브러리만 사용하므로 별도의 pip 설치는 필요하지 않습니다.
-
-```sh
-python3 local_verification_server.py
-```
-
-파일 이름은 검증 서버지만 현재 대화·메타데이터 추출·초안 작성 등의 모델 요청(`POST /v1/intake/generate`, `GET /v1/intake/status`)도 처리합니다.
-
-### 4. 웹 화면 실행
-
-새 터미널을 열고 레포 최상위 폴더에서 실행합니다.
-
-```sh
-cd capacitor-web
+git clone --branch main --single-branch https://github.com/woojin0220/2026-TechForImpact-DARI.git DARI
+cd DARI/capacitor-web
 npm ci
-npm run dev -- --host 127.0.0.1 --port 5188 --strictPort
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-브라우저에서 **http://127.0.0.1:5188/** 에 접속합니다. 화면은 5188, DARI API는 8765, Ollama는 11434 포트를 사용합니다. `8765`는 화면 주소가 아니므로 브라우저로 직접 열면 GET 관련 오류가 표시될 수 있습니다.
+브라우저에서 `http://127.0.0.1:5173` 접속 → 언어 선택 → **Supervisor 테스트 계정으로 입장**. 이메일 인증 없이 로컬 샘플 데이터를 확인할 수 있습니다. 이 계정은 개발 서버 전용이며 일반 배포 빌드에서는 활성화되지 않습니다.
 
-각 터미널은 테스트하는 동안 켜두며 종료할 때는 `Ctrl+C`를 누릅니다. 다음 실행부터는 모델 다운로드와 `npm ci`를 생략할 수 있습니다. 단, 업데이트로 의존성이 바뀌었다면 `npm ci`를 다시 실행합니다. `127.0.0.1`은 각자 자기 컴퓨터를 가리키며 다른 팀원에게 공유하는 접속 주소가 아닙니다.
+화면 체험만 할 때는 `.env` 설정이 필요하지 않습니다. 이 상태에서 실제 번역을 누르면 별도 번역 환경이 필요하다는 오류가 발생할 수 있습니다. `.env.example`에는 과거 실험 설정도 있으므로 전체를 그대로 복사하지 않습니다.
 
-### 아랍어 UI 수정본 확인
+**브라우저에서 실제 로컬 번역을 시험할 경우**에는 Python 3와 Ollama가 추가로 필요합니다. Ollama에서 지원 모델을 준비하고, 저장소 루트의 `local_verification_server.py`를 실행합니다. 예를 들어 PowerShell에서는 다음과 같이 실행할 수 있습니다.
 
-브라우저 기본 로컬 모델은 위와 같은 `gemma4:e4b`입니다. 아랍어 UI 변경은 모델 기본값을 바꾸지 않습니다.
+```powershell
+# Ollama가 실행 중인 상태에서 모델 준비
+ollama pull qwen3:4b
 
-- `العربية`를 선택해 기본정보, 대화, 수집 내용, 초안 안내와 저장 버튼을 확인합니다.
-- `npm test`는 아랍어 키/라벨 감사를 먼저 실행한 뒤 전체 회귀 테스트를 실행합니다. 감사만 다시 실행하려면 `npm run audit:ar`를 사용합니다.
-- 화면 문구는 `appCopy.ts`, `journeyCopy.ts`, `revisionCopy.ts` 등 해당 사전의 키를 사용합니다. 알려진 라벨에 아랍어 매핑이 없으면 검사에서 실패합니다.
-- 사용자 원문과 한국어 초안은 언어를 바꿔도 번역하거나 덮어쓰지 않습니다. 아랍어 UI는 RTL, 한국어 초안 값·날짜·모델 태그는 별도로 방향을 지정합니다.
-- 현재 아랍어 최종 의미 확인과 역번역은 지원하지 않습니다. 제한을 아랍어로 안내하며 미검토 작업 저장은 가능합니다.
-- 원인, 원본과 수정 코드 비교, 실제 화면 증거: [아랍어 UI 변경 설명](docs/arabic-fix/변경설명.html). 실행 메모와 테스트 기록은 [docs/arabic-fix/](docs/arabic-fix/README.txt)에 있습니다.
+# 저장소 루트에서 별도 터미널로 실행
+$env:DARI_TRANSLATION_MODEL = 'qwen3:4b'
+python local_verification_server.py
+```
 
-### 전체 내용 보기
+앱은 `http://127.0.0.1:8765/v1/translate`로 요청합니다. 개발 컴퓨터의 모델을 사용하는 경로이며 휴대폰의 ML Kit 번역과는 다릅니다. 이 실행 예시는 번역 품질을 보장하는 모델 선정 결과가 아닙니다.
 
-상단 **전체 내용 보기**에서 현재 입력·수집 답변·초안·대화 원문을 질문과 주제별로 확인하고 해당 항목의 수정 화면으로 이동할 수 있습니다. [기능과 검증 안내](docs/session-overview/README.md)를 참고하세요. (#2)
+### 3. Android ML Kit 체험판 빌드
 
-### 화면 정리 (#3, #6, #7)
+필요 환경: Node.js 22 이상, JDK 21, Android SDK 36. Android Studio 등에서 SDK 경로를 설정해야 합니다.
 
-- 상단 단계 표시에서 지난 단계는 완료로 표시되고, 아래 막대가 현재 단계까지의 진행률을 보여줍니다. 새로고침 후에도 복원된 단계 기준으로 다시 계산합니다.
-- 초안 화면의 **메타데이터** 탭(내부 JSON)은 개발 모드(`npm run dev` 또는 `VITE_DARI_DEV_TOOLS=true`)에서만 보입니다. 데이터 처리와 JSON 내보내기는 그대로입니다.
-- 선택지가 5개를 넘으면 처음 5개만 보이고 **선택지 더 보기 (n)**으로 펼치거나 접을 수 있습니다. 접어도 선택은 유지되며, 숨긴 선택지 중 고른 개수를 함께 표시합니다. 저장된 선택이 숨겨질 위치에 있으면 처음부터 펼쳐서 보여줍니다.
+```powershell
+git clone --branch feat/mobile-mlkit --single-branch https://github.com/woojin0220/2026-TechForImpact-DARI.git DARI-mobile
+cd DARI-mobile/capacitor-web
+npm ci
+.\scripts\build-feedback-android.ps1 -JdkHome 'JDK21 설치 경로'
+```
 
-### 5. 짧은 테스트 진행
+결과 파일: `capacitor-web/android/app/build/outputs/apk/debug/app-debug.apk`
 
-1. 개발 모드의 첫 화면에서 영어 대화 테스트를 선택합니다. 이 개발용 시험은 영어로 진행하며 일반 배포 시작 화면에서는 숨깁니다.
-2. 영어로 답하거나 **Generate an example**로 현재 질문에 맞는 가상 답변을 생성한 뒤 직접 전송합니다.
-3. LLM의 추가 질문에 답합니다. 중간에 끝내려면 **Finish**를 누릅니다.
-4. 수집된 정보를 확인한 뒤 한국어 초안을 생성합니다. 모르는 내용이나 말하지 않은 사실이 추가되지 않았는지 확인합니다.
-5. 한국어 초안과 자동 생성되는 영어 역번역을 확인하고 문장을 선택해 영어로 수정을 요청합니다. 제안을 확인한 뒤 적용하거나 되돌립니다.
-6. 전체 결과 JSON 또는 한국어 초안 HWP를 저장합니다. JSON은 원문·메타데이터·초안 및 수정 이력을 포함하고 HWP는 현재 답변을 원본 신청서 양식에 채웁니다.
+체험용 debug APK이며 스토어 출시용 빌드와는 구분됩니다. 첫 번역 시 동의 후 필요한 언어 모델을 다운로드하고, 모델 준비 뒤에는 기기 내에서 번역합니다. iOS 빌드·서명 방법과 검증 범위는 [모바일 체험판 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/mobile-mlkit/docs/MOBILE_MLKIT_HANDOFF.md)를 참고하세요.
 
-작성 중인 내용(대화, 미전송 입력, 폼, 수정한 초안, 현재 단계)은 브라우저 탭의 `sessionStorage`에 저장되어 새로고침해도 복원됩니다. 탭이나 앱을 닫으면 사라지고 저장 파일을 통한 복원은 없으므로 필요한 결과는 먼저 내려받으세요. 처음부터 다시 하려면 도움말의 **새로 시작**을 누릅니다. 실제 개인정보 대신 가상 사례를 사용하고, 오류 제보에는 입력 내용·기대한 결과·실제 결과를 함께 남겨주세요.
+### 4. 빌드와 테스트
 
-### 연결 문제와 개발 테스트
-
-- **Failed to fetch**: DARI 서버 터미널을 확인합니다. 별도 서버 주소를 설정하지 않았다면 웹 앱은 같은 컴퓨터의 8765 포트에 연결합니다.
-- **모델 오류**: `ollama list`에 `gemma4:e4b`가 있는지, Ollama가 실행 중인지 확인합니다. 첫 요청은 모델 로딩으로 느릴 수 있습니다.
-- **포트 사용 중**: 기존 프로세스를 확인합니다. 다른 작업의 서버를 임의로 종료하지 마세요. 웹 포트만 바꾸려면 실행 명령의 `--port 5188`을 사용 가능한 번호로 변경하고 해당 주소로 접속합니다.
-- **화면이 이전 버전**: 현재 브랜치와 pull 결과를 확인하고 새로고침합니다.
-
-프런트엔드 검사 명령은 `capacitor-web` 폴더에서 실행합니다.
+`capacitor-web/`에서 실행합니다.
 
 ```sh
 npm test
 npm run build
 ```
 
-### 속도 관련 동작
+`npm run build`는 기본 배포 빌드입니다. 체험판 전용 빌드 명령은 각 브랜치의 [모바일 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/mobile-mlkit/docs/MOBILE_MLKIT_HANDOFF.md)와 [웹 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/web-feedback/docs/WEB_FEEDBACK.md)를 따릅니다.
 
-- 개발 서버는 Ollama에 `keep_alive: 30m`을 보내서, 답변을 오래 쓰는 동안에도 모델이 내려가지 않게 합니다.
-- 추출과 초안 프롬프트는 매번 같은 문항 목록을 맨 앞에 두어, 런타임이 앞부분을 캐시해 재사용할 수 있게 합니다.
-- 모든 모델 요청은 앱 안의 대기열 하나로 순서대로 처리합니다. 신청자가 기다리는 요청이 자동 역번역보다 먼저 실행됩니다.
-- 초안의 영어 역번역은 해당 항목이 화면에 보일 때 시작합니다.
-- 휴대폰에서 병목을 확인하는 방법은 [벤치마크 문서의 속도 판단용 최소 측정](docs/BENCHMARK.md)을 참고하세요.
+실제 계정과 공유 커뮤니티를 연결하려면 Supabase 프로젝트·마이그레이션과 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 설정이 필요합니다. 상세 설정은 [로그인·계정·권한 문서](docs/PLATFORM_AUTH.md)를 참고하세요. 서버용 비밀 키는 프런트엔드 환경 변수에 넣지 않습니다.
 
-## 프로젝트 구조
+## 기술 구성과 데이터 처리
+
+| 영역 | 구성 |
+| --- | --- |
+| 앱 화면 | React · TypeScript · Vite |
+| 모바일 패키징 | Capacitor · Android / iOS 네이티브 프로젝트 |
+| 모바일 체험판 번역 | Google ML Kit 온디바이스 번역 (`feat/mobile-mlkit`) |
+| 기본 버전의 모델 실험 | LiteRT-LM 네이티브 실행 · Ollama 로컬 개발 서버 |
+| 문서 출력 | pdf-lib · fontkit · HWP 5 바이너리 편집 |
+| 계정·공유 커뮤니티 | Supabase Auth · PostgreSQL · RLS |
+
+- **신청서 작성 내용**: 현재 `sessionStorage`에 저장. 새로고침·화면 이동 시 복원하지만, 탭·앱 종료 이후 보존이나 다른 기기 동기화를 보장하지 않음
+- **일정·준비 기록**: 현재 브라우저·앱의 로컬 저장소 사용. 기관의 공식 접수·예약 기록과는 별개
+- **모바일 체험판의 신청서 번역**: 준비된 ML Kit 언어 모델로 기기 내 처리. 초기 모델 다운로드와 번역할 텍스트의 외부 전송은 구분
+- **PDF·HWP 생성**: 앱 내부에서 현재 답변으로 파일 생성. 생성 과정에서 모델을 호출하거나 문서 변환 서버에 업로드하지 않음
+- **공유 커뮤니티**: 운영 연결 시 계정·공개 게시물·댓글은 Supabase 사용. 신청서가 기기에 남는다는 설명을 앱의 모든 데이터에 적용하지 않음
+- **공개 웹 체험판**: 실제 번역 API와 Supabase에 연결하지 않는 별도 모드
+
+원문 보존과 기기 내 처리는 번역의 정확성이나 저장 데이터의 암호화를 보장하는 의미가 아닙니다. 현재 기능·제한은 [작성본 저장 방식](docs/APPLICATION_DRAFT_STORAGE.md)과 [다운로드 구현 기록](docs/APPLICATION_DOWNLOAD_2026-11-27.md)에서 확인할 수 있습니다.
+
+### 프로젝트 구조
 
 ```text
-.
-├── capacitor-web/
-│   ├── src/          # 웹 화면, 대화 수집, 메타데이터, 초안과 수정
-│   │   ├── App.tsx   # 화면 배치와 단계별 동작 조합
-│   │   ├── app/      # 단계별 화면과 상태·모델 작업·저장·뷰포트 훅
-│   │   └── intake/   # 대화 엔진: session, extraction, flow, draft 모듈 (index.ts가 공개 API)
-│   ├── android/      # 현재 Capacitor Android 앱과 네이티브 플러그인
-│   ├── ios/          # 현재 Capacitor iOS 앱과 네이티브 플러그인
-│   ├── tests/        # 프런트엔드 테스트
-│   └── scripts/      # 모델 연결·시나리오 테스트
-├── docs/             # 구현 문서와 논의 사항
-├── tests/            # 로컬 서버 테스트
-├── tools/litertlm-bench/  # Mac LiteRT-LM 성능 측정 도구
-└── local_verification_server.py
+capacitor-web/
+  src/application/    신청서 문항·입력·번역 확인·출력
+  src/procedure/      절차 안내와 스케줄러 연결
+  src/community/      커뮤니티 화면·데이터 처리
+  src/platform/       계정·권한·Supabase 연결
+  src/shell/          세 기능을 연결하는 앱 탭
+  android/            Android 프로젝트
+  ios/                iOS 프로젝트
+supabase/             DB 마이그레이션·함수·권한 테스트
+docs/                 기능 설계·구현·검증 기록
+tools/                번역·개인정보 처리 등 실험 도구
 ```
 
-루트의 초기 Kotlin Android 앱과 전용 Gradle 파일은 제거했습니다. 현재 Android 앱은 `capacitor-web/android/`이며, iOS 앱은 `capacitor-web/ios/`입니다. 초기 Android 구현이 필요하면 제거 전 커밋 `d2ba724`의 Git 이력을 참고하세요.
+## 현재 범위와 남은 과제
 
-## 문서
+- 공식 기관의 신청 접수·예약·사건 조회 기능은 포함하지 않음. 일정과 현재 단계는 사용자가 기록한 정보
+- 번역 품질과 법률·행정상 제출 적합성은 별도 전문가 검토 대상. 실제 제출 전 최신 서식과 기관 안내 확인 필요
+- Android 물리 기기와 iPhone의 실제 사용 환경, 언어별 번역 품질에 대한 추가 검증 필요
+- 장기 보관·복구, 준비 정보의 갱신 체계, 커뮤니티 운영 정책과 사용자 테스트 결과 반영이 다음 과제
 
-- [현재 대화형 초안 구현 안내](docs/INTAKE_IMPLEMENTATION.md)
-- [온디바이스 실행 안내](docs/NATIVE_LLM.md)
-- [성능 측정과 벤치마크](docs/BENCHMARK.md)
-- [테스트 시나리오](docs/TEST_SCENARIOS.md)
-- [향후 논의·결정 사항](docs/OPEN_DECISIONS.md)
-- [통합 운영 기반: 로그인·계정·권한](docs/PLATFORM_AUTH.md)
-- [초기 번역·검증 프로토타입 기록](docs/IMPLEMENTATION.md)
-- [Capacitor 전환 당시 기록](docs/CAPACITOR_MIGRATION.md)
+## 관련 자료
 
-## 메타데이터 중심 대화 테스트 모드
+### 프로젝트·협력 조직
 
-첫 화면의 **Conversation test · English → Korean**으로 시작합니다. 고정된 문항별 질문 대신 영어로 자유롭게 이야기하면 핵심 메타데이터를 추출하고, 빈 항목이나 상충하는 항목에 대해 LLM이 최대 두 번 추가 질문합니다. 모른다고 답한 항목을 억지로 채우지 않습니다. **Generate an example**은 현재 질문과 이전 답변을 참고해 영어 가상 답변을 생성합니다. 입력란만 채우며 전송은 사용자가 직접 합니다. 입력 중인 내용이 있으면 덮어쓰지 않고, 테스트 모드에서만 사용할 수 있습니다. 예시 사용 여부는 전체 JSON에 기록합니다. 언제든 **Finish**로 수집을 마칠 수 있습니다.
+- [카카오 테크포임팩트](https://techforimpact.io/)
+- [공익법센터 어필(APIL) — 협력 펠로우 조직](https://apil.or.kr/)
 
-초안은 전체 수집 메타데이터를 문맥으로 참고하되 각 문항에 연결된 근거를 사용해 작성합니다. 섹션과 문항 카드를 구분하며 한국어 초안이 표시되면 각 항목의 영어 역번역을 자동으로 준비합니다. 수정 대화에서도 현재 문장과 제안 문장의 역번역을 자동으로 준비합니다. 같은 모델의 수정·역번역 요청은 순차 실행하고 실패한 경우에만 재시도 버튼을 표시합니다. 한국어 문장이 바뀌면 이전 역번역은 숨겨지고 자동으로 다시 번역합니다. 역번역은 세션 내 임시 표시이며 내보내기·자동 저장에 포함되지 않습니다. 동일 모델의 역번역은 의미 보존을 보장하지 않으며 독립적 원문-초안 검증기는 아직 연결하지 않았습니다.
+### 문제 이해와 신청 안내
 
-개인정보 양식과 후속 전체 질문은 생략합니다. 생략된 사실을 자동으로 채우지 않으며 화면·HWP 출력 검토 목록·JSON에 테스트용임을 표시합니다. 실제 제출용 신청서가 아닙니다. 전체 작성 모드는 유지되고, 입력한 작업이 있을 때 새 테스트로 덮어쓰는 버튼은 표시하지 않습니다.
+- [UNHCR 대한민국 — 한국에서 난민 신청하기](https://help.unhcr.org/southkorea/applying-for-asylum/how-to-apply-for-asylum-in-korea/)
+- [난민인권센터 — 한국사회의 난민인권보고서](https://nancen.org/2396)
+- [하이코리아](https://www.hikorea.go.kr/) · [국가법령정보센터](https://www.law.go.kr/)
+- [앱에 포함한 공식 서식의 출처·개정일·해시](capacitor-web/public/forms/refugee-application-2024-hwp.source.json)
 
-## 초안의 문장별 대화 수정
+### 구현·실험 기록
 
-14번 초안의 텍스트 답변에서 **문장별 대화로 다듬기**를 선택합니다. 수정할 문장을 고른 뒤 요청하면 모델이 설명 또는 수정안을 반환합니다. **이 수정안 반영**을 눌러야 해당 문장이 바뀌며, 문장별 대화 유지·제안 거절·마지막 수정 되돌리기를 지원합니다.
+- [신청서 다운로드와 PDF·HWP 출력](docs/APPLICATION_DOWNLOAD_2026-11-27.md)
+- [신청서 저장과 계정 구분](docs/APPLICATION_DRAFT_STORAGE.md)
+- [커뮤니티 구성](docs/COMMUNITY.md)
+- [모바일 ML Kit 체험판 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/mobile-mlkit/docs/MOBILE_MLKIT_HANDOFF.md)
+- [웹 사용 흐름 체험판 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/web-feedback/docs/WEB_FEEDBACK.md)
+- [초기 LLM 초안 생성 실험·개발 기록](docs/LEGACY_LLM_DEVELOPMENT.md)
 
-- 제공받은 `DARI_TXT_Mac`의 문장 분리, 대화, 승인 및 되돌리기 상태 로직을 `capacitor-web/src/revision`으로 통합했습니다. 독립 실행기와 설치 스크립트는 사용하지 않습니다.
-- 기존 `generateIntakeModel` 경로를 공유합니다. 브라우저에서는 설정된 작성 서버, 모바일에서는 네이티브 모델을 사용하며 외부 서비스로 자동 전환하지 않습니다. 이번 확인은 Mac 로컬 모델 기준이며 모바일 실기기 검증은 별도입니다.
-- 선택 문장, 앞뒤 문장과 해당 문장의 최근 대화만 모델에 전달합니다. 사실·부정·불확실성을 보존하고 사실 정정은 수집 단계로 안내하도록 요청합니다. 이는 프롬프트 지침이며 모델의 의미 보존을 보장하는 검증기는 아닙니다.
-- 승인된 문장은 `question14`와 최종 HWP에 반영됩니다. 전체 JSON의 `draftReviews`에는 문장별 대화와 수정 이력이 포함됩니다. 사용자 원문·메타데이터·최초 생성 문장과 근거는 덮어쓰지 않습니다. 수정 문장의 근거는 자동으로 재연결되거나 검증되지 않습니다.
-- 새 원문 입력이나 초안 재생성 시 기존 수정 작업을 무효화합니다. 직접 텍스트를 편집하면 해당 항목의 문장 수정 기록을 초기화하므로 필요한 이력은 먼저 내보내세요.
-- 탭 단위 자동 복원(`sessionStorage`) 외에 JSON 작업 복원·별도 TXT 업로드·암호화 작업 파일 저장은 포함하지 않았습니다. 영어 테스트에서는 선택 문장과 수정 제안의 영어 역번역을 자동 표시합니다. 내보낸 JSON과 HWP는 암호화되어 있지 않으므로 개인정보를 포함한 실제 자료의 보관·공유에 주의해야 합니다.
+## 팀 소개
 
-## 현재 MVP에서 구현하지 않은 항목
+**DARI · 카카오 테크포임팩트 2026 참여 팀**
 
-- 모국어로 검수된 문항 번역. 웹 앱의 문항 문면은 공식 서식 한국어·영어입니다
-- 공무원 기재란, 자필 서명, 공식 서식 파일 출력
-- Word 또는 공식 신청서 형식 출력
-- 운영용 HTTPS·접근 권한 관리 (계정 로그인·역할 기반은 [PLATFORM_AUTH](docs/PLATFORM_AUTH.md)에 추가, Supabase 프로젝트 연결 필요)
-- 국가별 개인정보 탐지
-- 검증 모델 평가셋과 품질 기준
-- 통역가·법률가 검토 및 수정 이력
+팀원: **이재원 · 김태완 · 이서진 · 홍우진**
 
-구현을 변경하기 전에 [향후 논의·결정 사항](docs/OPEN_DECISIONS.md)에서 아직 확정되지 않은 내용을 확인해 주세요.
+협력 조직: **공익법센터 어필(APIL)**
 
-## 하이브리드 Gemini 개발 파이프라인
-
-`브라우저/에뮬레이터 → Mac 루프백 서버 → nym(식별정보) + GLiNER(종교·정치·건강) + 정규식 → Gemini → 서버에서 원문 복원 → 기존 사실/출처 검증` 경로를 추가했습니다. 기본 온디바이스/Ollama 경로는 환경변수를 설정하지 않으면 유지됩니다. 대화, 초안, 문장 수정, 역번역은 공통 intake 어댑터를 통해 연결됩니다. 기존 `/v1/translate*` 및 `/v1/translation/verify` 경로는 여전히 Ollama/ML Kit를 사용합니다.
-
-**현재 마스킹은 휴대폰 내부가 아니라 Mac 로컬 서버에서 실행됩니다.** 서버는 계속 `127.0.0.1`에만 바인딩됩니다. 같은 컴퓨터 브라우저와 Android 에뮬레이터(`10.0.2.2:8765`)에서 시험하고, 실기기 지원을 위해 이 개발 서버를 외부에 공개하지 마세요. 휴대폰 안에서 두 탐지기를 실행하는 네이티브 통합은 별도 작업입니다.
-
-Python 3.11 환경에서 준비합니다. API 키 없이 모델 준비와 로컬 테스트를 할 수 있습니다.
-
-```sh
-python3.11 -m venv .venv-hybrid
-.venv-hybrid/bin/pip install -r requirements-hybrid.txt
-.venv-hybrid/bin/python tools/prepare_privacy_models.py
-cp .env.example .env
-cp capacitor-web/.env.example capacitor-web/.env.local
-```
-
-`.env`의 `GEMINI_API_KEY`에 키를 넣습니다. `.env`는 서버가 자동으로 읽지 않으므로 아래처럼 환경변수로 로드합니다. 키를 `VITE_*`에 넣거나 채팅·소스에 붙여 넣지 않습니다. 모델은 `DARI_GEMINI_MODEL`로 교체할 수 있고, 초기값은 `gemini-3.8-flash`입니다. 예시 답변 생성은 별도 `purpose=example`로 표시해 Gemini 3/4 모델에서 낮은 추론(`LOW`)을 사용합니다. 대화 추출도 기본 `LOW`를 사용하며 `DARI_GEMINI_INTAKE_THINKING=default`로 공급자 기본값을 사용할 수 있습니다. 전체 초안의 1회 요청(`draft-batch`)도 `LOW`를 쓰고 최대 출력은 16,384토큰입니다. 일반 초안·문장 수정·역번역은 기존 추론 설정을 유지합니다. 키별 모델 접근 권한과 실제 응답 품질은 키 설정 후 확인해야 합니다. 서버는 모델을 미리 로드한 뒤 요청을 받습니다. 첫 요청의 지침 탐지는 별도 비용이며 이후 반복 지침은 캐시됩니다. 지원하는 Mac에서는 `DARI_PII_DEVICE=mps`로 GPU를 사용할 수 있고, 기본값은 CPU입니다. 같은 220자 창을 8개씩 묶어 처리하며 탐지 범위는 유지합니다.
-
-```sh
-set -a
-source .env
-set +a
-.venv-hybrid/bin/python local_verification_server.py
-```
-
-다른 터미널에서 `cd capacitor-web` 후 `npm run dev`를 실행합니다. 운영자 설정에서 **하이브리드 · 로컬 서버 마스킹 → Gemini → 로컬 복원**과 준비 상태를 확인합니다. 설정을 바꾸면 서버/Vite를 재시작합니다. 브라우저/앱과 서버의 모드가 다르면 원문 POST 전에 차단됩니다. 네이티브 빌드는 명시적으로 `VITE_DARI_LLM_MODE=hybrid`로 빌드한 경우에만 게이트웨이를 사용합니다.
-
-- 모델 버전을 커밋으로 고정하고 시작 전 다운로드합니다. 실행 중 탐지 모델은 오프라인이며, 탐지 실패나 키 누락 시 원문 외부 전송으로 대체하지 않습니다.
-- 알려진 이름·생년월일·주소·종교 등의 폼 값과 가족 표의 이름·연락처를 먼저 전달해 결정적으로 가립니다. 일반 사건 날짜는 일괄 마스킹하지 않습니다. 자유서술은 nym 및 GLiNER로 탐지하며, 긴 입력은 겹치는 창으로 끝까지 처리합니다.
-- 프롬프트 JSON을 디코딩한 뒤 스키마의 원문 enum까지 함께 가립니다. 동일한 원문은 한 요청 안에서 같은 토큰을 사용합니다. 서로 다른 요청은 별도 토큰이며 복원표는 요청 메모리에만 둡니다.
-- LiteRT용 compact 사실 스키마는 Gemini 전송 시 단일 객체로 평탄화하고 선택적 필드를 필수로 만들며 배열 길이 제약을 제거해 API의 상태 조합 제한을 피합니다. 항목별 선택값·사건 ID·원문 출처 등 의미 검증은 기존 앱 검증기를 계속 사용합니다.
-- 응답 JSON의 문자열 값을 복원한 뒤 앱의 원문 인용 검증을 수행합니다. 알 수 없는 토큰·손상된 토큰·잘린 응답은 거절합니다. 키와 외부 오류 본문은 클라이언트에 반환하지 않습니다. 반복 입력은 원문 대신 SHA-256과 탐지 위치만 최대 512개까지 메모리에 캐시합니다. Gemini 도구·검색·명시적 캐시는 사용하지 않습니다.
-- 탐지 누락과 오탐 가능성은 남습니다. 마스킹이 익명성을 보장하지 않으며, 사건의 맥락도 재식별 단서가 될 수 있습니다. 현재는 합성 데이터 개발용입니다. 합성 벤치마크와 테스트가 실제 신청자 데이터의 안전성·초안 품질을 입증하지는 않습니다.
-
-검증:
-
-```sh
-python3 -m unittest discover -s tests
-cd capacitor-web
-npm test
-npm run build
-```
-
-실제 난민 진술을 시험할 때는 [Google 데이터 처리 약관](https://aistudio.google.com/docs/terms)의 유료 서비스 조건을 확인하고 결제가 연결된 프로젝트의 키를 사용하세요. 무료 서비스에는 민감·개인정보를 제출하지 말라는 명시적 제한이 있습니다. 유료 서비스도 악용 방지를 위한 제한적 로그 보관은 있습니다. 모델 선택 근거: [공식 Gemini 3.8 Flash 문서](https://aistudio.google.com/docs/models/gemini-3.8-flash), [REST 생성 API](https://aistudio.google.com/api-reference/generate-content).
-
-하이브리드의 자유 답변 처리는 **로컬 마스킹 → Gemini 추출 1회 → 로컬 검증·복원 → 로컬 후속 질문** 순서입니다. 온디바이스용 주제 확인·집중 재추출은 이 경로에서 실행하지 않습니다. 누락 항목과 다음 주제는 검증된 사실과 커버리지로 결정하고, 기존 6개 언어 템플릿으로 한 주제씩 질문합니다. 응답 오류 때 자동으로 재호출하지 않으며 원문을 보존해 사용자가 재시도할 수 있습니다. 개인정보 탐지·정확한 인용·선택값·부정문·역할 검증은 유지됩니다. 추가 추출을 없앤 만큼 누락은 수집 정보 검토에서 확인해야 합니다. Gemini 초안도 요청할 서술형 문항들을 한 번에 생성하고, 문항별 출처 검증은 로컬에서 수행합니다. 누락된 사실이나 정정 전 값은 검토 경고로 남기며 자동 보완 호출을 하지 않습니다. 전체 초안 입력은 중복 출처를 합쳐 최대 70,000자로 제한하고, 초과하면 잘라 보내지 않고 오류를 표시합니다.
-
-### Numbered application translation
-
-The application tab now opens `capacitor-web/src/application/Application.tsx`:
-choose a numbered question, enter an answer, translate it into Korean, and edit
-that translation. This flow bypasses fact extraction, draft generation, masking,
-and Gemini. Mobile builds call `OnDeviceLlm` directly (import a compatible model
-from the answer screen). Browser development calls the loopback bridge's
-`/v1/translate` endpoint with `dari-hymt2:1.8b` (Hy-MT2 1.8B Q4_K_M); this is Mac-local
-preview, not phone inference. Start Ollama and `python local_verification_server.py`
-for browser translation. No external API key is required for this flow.
-Register Tencent's official `Hy-MT2-1.8B-Q4_K_M.gguf` with Ollama as
-`dari-hymt2:1.8b` first. `DARI_TRANSLATION_MODEL=qwen3:4b` selects the old
-preview model explicitly; a missing specialist model fails without a silent fallback.
-The mobile LiteRT model is unchanged and does not load GGUF files directly.
-
-Answers use an async repository contract, currently backed by session storage.
-The service-wide auth ID scopes signed-in drafts separately from guests and other
-accounts; guest drafts retain `dari.question-translations.v1` and are never uploaded
-or copied into an account automatically. Closing the tab/app is not durable storage.
-DB integration can replace the injected adapter without changing the form screens;
-see [draft storage integration](docs/APPLICATION_DRAFT_STORAGE.md).
-The old conversation working copy remains separate and is not migrated or removed.
-Download fills the supplied 2019.12.31 application form in `.docx` format.
-All 22 original PDF pages remain as fixed background images; only written
-answers are added as editable Word text boxes at the measured answer positions.
-The form labels and rules are preserved images, not editable Word tables. Before downloading, pending or outdated answers are translated locally. Completed
-translations (including manual edits) are reused. Each result is saved as it
-finishes; a failed translation stops the download and a retry resumes unfinished
-answers. Korean answers and predefined choices do not need a model call.
-Names in the four personal-name fields, dates, email addresses and visa codes
-are also kept verbatim. A source-language sentence returned unchanged is not a
-completed translation, even for previously saved answers: download retries it
-and stops if the result is still untranslated. Script checks catch obvious
-failures, not factual mistranslations. The specialist receives question context
-and a small travel-document/UNHCR terminology reference. Local comparison
-scripts and raw results are in `tools/translation-bench/`.
-The Hy-MT2 Korean application path resolves question IDs against a fixed profile
-registry generated from `src/form/schema.ts`; client-supplied question text is
-ignored. The registry covers all 97 questions and uses short subjects rather
-than sample answers or conditional age/time thresholds. Scoped terminology
-separates ethnicity/language, accompanying children, software testing/appendices,
-travel documents and UNHCR. It still makes one local model call per answer.
-`npm run dev` and `npm run build` regenerate the registry; restart the Python
-bridge after changing the schema or profile generator. Tests require profile
-coverage to match the schema. Native LiteRT inference keeps its existing path.
-Overflow and unstructured table answers go to numbered appendices, with
-references in the original form. Signatures, handwritten oaths, and officer
-fields remain blank. Rebuild the static Word template with
-`scripts/build-application-word-template.py --pdftoppm /absolute/path/to/bundled/pdftoppm`
-using the bundled document runtime; it never changes the original PDF or HWP.
+보호를 요청하는 첫걸음부터, 서로의 일상에 힘이 될 때까지.
