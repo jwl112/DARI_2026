@@ -39,7 +39,7 @@
 | 기능 | 사용자가 하는 일 | 제공하는 도움 |
 | --- | --- | --- |
 | **신청서 작성** | 필요한 문항 선택 → 자신의 언어로 입력 → 번역 확인·수정 → 작성본 다운로드 | 체크·단답형과 서술형에 맞춘 입력, 문항별 안내, 원문 보존, PDF·HWP 출력 |
-| **스케줄러** | 현재 단계 설정 → 방문·상담 일정 기록 → 준비 서류와 안내 확인 | 날짜·시간·장소와 준비 정보를 함께 관리, 절차별 정보 및 도움받을 곳 안내 |
+| **스케줄러** | 내 일정 확인 → 일정에 연결된 준비 체크 → 신청 준비 단계별 안내 확인 | 내 일정·신청 준비 통합, 접을 수 있는 준비 목록, 신청서 이어쓰기와 연결, 첫 진입 소개·가이드 |
 | **커뮤니티** | 궁금한 내용 검색 → 질문·댓글 작성 → 경험 공유 | Q&A·생활정보·공지 게시판을 통한 정보 교류 |
 
 ### 신청서 작성부터 출력까지
@@ -74,7 +74,7 @@
 | ML Kit 모바일 체험판 | [`feat/mobile-mlkit`](https://github.com/woojin0220/2026-TechForImpact-DARI/tree/feat/mobile-mlkit) | Android APK 빌드·에뮬레이터 동작 확인. iOS 네이티브 연결 코드는 포함되어 있으나 Xcode 빌드·서명·실기기 검증 필요 |
 | 로그인 없는 웹 체험판 | [`feat/web-feedback`](https://github.com/woojin0220/2026-TechForImpact-DARI/tree/feat/web-feedback) | [공개 체험 링크](https://jwl112.github.io/dari-feedback-preview/). 실제 번역 없이 가상 예시로 작성·다운로드와 화면 흐름 체험 |
 
-스케줄러의 추가 개편 작업은 [`feat/scheduler-preparation-workspace`](https://github.com/woojin0220/2026-TechForImpact-DARI/tree/feat/scheduler-preparation-workspace)에서 진행 중입니다. 발표용 구성과 각 브랜치의 실제 화면에는 차이가 있을 수 있습니다.
+통합 스케줄러는 `main`에 반영되어 있습니다. **내 일정 / 신청 준비**, 일정별 준비 목록, 단계별 안내와 첫 진입 가이드를 제공합니다. 개발용 Supervisor에는 일정 예시 2개가 표시됩니다. 모바일·웹 체험판은 별도 브랜치이므로 새 스케줄러 적용에는 해당 브랜치 통합과 재빌드가 필요합니다. 자세한 범위는 [통합 스케줄러 안내](docs/SCHEDULER_WORKSPACE.md)를 참고하세요.
 
 ## 설치 및 실행
 
@@ -168,7 +168,8 @@ npm run build
 ```text
 capacitor-web/
   src/application/    신청서 문항·입력·번역 확인·출력
-  src/procedure/      절차 안내와 스케줄러 연결
+  src/procedure/      스케줄러 진입 연결
+  src/scheduler/      일정·신청 준비 통합 화면과 상태 관리
   src/community/      커뮤니티 화면·데이터 처리
   src/platform/       계정·권한·Supabase 연결
   src/shell/          세 기능을 연결하는 앱 탭
@@ -205,6 +206,7 @@ tools/                번역·개인정보 처리 등 실험 도구
 - [신청서 다운로드와 PDF·HWP 출력](docs/APPLICATION_DOWNLOAD_2026-11-27.md)
 - [신청서 저장과 계정 구분](docs/APPLICATION_DRAFT_STORAGE.md)
 - [커뮤니티 구성](docs/COMMUNITY.md)
+- [통합 스케줄러와 반응형 화면](docs/SCHEDULER_WORKSPACE.md)
 - [모바일 ML Kit 체험판 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/mobile-mlkit/docs/MOBILE_MLKIT_HANDOFF.md)
 - [웹 사용 흐름 체험판 안내](https://github.com/woojin0220/2026-TechForImpact-DARI/blob/feat/web-feedback/docs/WEB_FEEDBACK.md)
 - [초기 LLM 초안 생성 실험·개발 기록](docs/LEGACY_LLM_DEVELOPMENT.md)
